@@ -1,0 +1,16 @@
+[project]
+name = "grievance-rci"
+version = "1.0.0"
+description = "Grievance root-cause intelligence and repeat-complaint prevention"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/data.py" = ["E501"]
+"tests/*" = ["E501"]

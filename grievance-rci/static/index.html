@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7">
+<title>Repeat Complaint Prevention</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" id="skip" href="#main">Skip to content</a>
+<header>
+  <h1 id="title"></h1>
+  <div class="tools">
+    <label for="langsel" id="langlabel" class="sr"></label>
+    <select id="langsel"></select>
+    <span id="sizelabel" class="sr"></span>
+    <button id="smaller" type="button" class="round" aria-label="A-">A−</button>
+    <button id="bigger" type="button" class="round" aria-label="A+">A+</button>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<nav id="nav" class="tabbar"></nav>
+<div id="live" class="sr" aria-live="polite"></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
