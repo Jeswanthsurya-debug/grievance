@@ -2,6 +2,7 @@
 import time
 import uuid
 from collections import defaultdict
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
@@ -159,9 +160,10 @@ def audit():
     return engine.AUDIT
 
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+BASE = Path(__file__).resolve().parent.parent
+app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
 
 @app.get("/")
 def index():
-    return FileResponse("static/index.html")
+    return FileResponse(BASE / "static" / "index.html")

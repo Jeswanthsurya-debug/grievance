@@ -1,9 +1,10 @@
 import {L, DIST, LANGS, SAMPLES, VOICE} from "/static/i18n.js";
 
 const $ = (s) => document.querySelector(s);
-const TABS = ["home", "causes", "map", "alerts", "actions", "metrics", "gov"];
+const TABS = ["home", "demo", "causes", "map", "actions", "alerts", "metrics", "gov"];
 const BAR = TABS.slice(0, 5);
 const ICONS = {
+  demo: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8l6 4-6 4z",
   home: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
   causes: "M21 21l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z",
   map: "M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
@@ -112,6 +113,7 @@ const views = {
     };
     return [
       h("h2", {}, t("home_h")), h("p", {class: "muted"}, t("home_p")),
+      card(ct("green", t("dm_h")), h("p", {}, t("dm_p")), h("button", {type: "button", class: "primary", onclick: () => show("demo")}, t("dm_run"))),
       card(ct("pink", t("k_repeat")), h("div", {class: "ringrow"}, ring(o.repeat_rate, "pink"), h("div", {}, h("div", {class: "big"}, pct(o.repeat_rate)), h("span", {class: "muted"}, `${o.tickets} · ${t("k_tickets")}`)))),
       h("div", {class: "grid"}, stat("orange", t("k_causes"), o.clusters), stat("purple", t("k_alerts"), o.alerts)),
       h("h2", {}, t("demo_h")),
@@ -123,9 +125,42 @@ const views = {
           h("button", {type: "button", class: "chip", onclick: voice}, t("dictate")),
           h("label", {}, consent, t("consent")))),
       out,
-      card(h("button", {type: "button", class: "link", onclick: () => show("metrics")}, h("span", {}, t("m_h")), h("span", {"aria-hidden": "true"}, "›")),
+      card(h("button", {type: "button", class: "link", onclick: () => show("alerts")}, h("span", {}, t("al_h")), h("span", {"aria-hidden": "true"}, "›")),
+        h("button", {type: "button", class: "link", onclick: () => show("metrics")}, h("span", {}, t("m_h")), h("span", {"aria-hidden": "true"}, "›")),
         h("button", {type: "button", class: "link", onclick: () => show("gov")}, h("span", {}, t("g_h")), h("span", {"aria-hidden": "true"}, "›"))),
     ];
+  },
+  async demo() {
+    const out = h("div", {"aria-live": "polite"});
+    const pause = () => new Promise((r) => setTimeout(r, 450));
+    const btn = h("button", {type: "button", class: "primary"}, t("dm_run"));
+    const run = async () => {
+      btn.disabled = true;
+      out.replaceChildren();
+      try {
+        const rows = [];
+        let last = null;
+        for (const [code, name] of LANGS) {
+          last = await api("/api/analyze", {text: SAMPLES[code]});
+          rows.push([name, last.redacted, cause(last.cause)]);
+        }
+        out.append(table(t("dm_s1"), [t("lang"), t("r_clean"), t("r_cause")], rows));
+        await pause();
+        const same = rows.every((r) => r[2] === rows[0][2]);
+        out.append(card(ct("green", t("dm_s2")), h("h3", {}, same ? rows[0][2] : t("r_none")), line(t("r_dept"), t(DEPT[last.department] || "d_other")), line(t("r_dup"), last.near_duplicates)));
+        await pause();
+        const rec = await api("/api/interventions", {cluster_id: last.cluster, action: last.cause, status: "planned", effective_week: 5});
+        out.append(card(ct("orange", t("dm_s3")), h("p", {}, t("fix_" + last.cause)), line(t("th_status"), t("s_planned"))));
+        await pause();
+        out.append(card(ct("blue", t("dm_s4")), line(t("th_before"), rec.before_per_week), line(t("th_after"), rec.after_per_week ?? "-"),
+          h("p", {class: "muted"}, t("dm_done")), h("button", {type: "button", class: "chip", onclick: () => show("actions")}, t("nav_actions"))));
+        live(t("dm_done"));
+      } catch { out.replaceChildren(h("p", {class: "alert", role: "alert"}, t("err"))); }
+      btn.textContent = t("dm_again");
+      btn.disabled = false;
+    };
+    btn.addEventListener("click", run);
+    return [h("h2", {}, t("dm_h")), h("p", {class: "muted"}, t("dm_p")), h("div", {class: "row"}, btn), out];
   },
   async causes() {
     const list = await api("/api/clusters");

@@ -3,6 +3,11 @@ name = "grievance-rci"
 version = "1.0.0"
 description = "Grievance root-cause intelligence and repeat-complaint prevention"
 requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.9",
+]
 
 [tool.ruff]
 line-length = 120

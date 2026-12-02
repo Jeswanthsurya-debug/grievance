@@ -1,4 +1,3 @@
-# grievance
 # Grievance Root-Cause Intelligence (PromptWars x DevLinkHub)
 Goal: **fewer repeat complaints**, not just faster classification. Data is SYNTHETIC; baseline figures must come from the department.
 
@@ -27,7 +26,7 @@ Goal: **fewer repeat complaints**, not just faster classification. Data is SYNTH
 English, Hindi, Telugu, Tamil, Malayalam: the whole interface (causes, fixes, map, results) switches language, and complaints written in any of these are understood and mapped to the same root cause. Have a native speaker review the wording before real use.
 
 ## Design
-Apple Health-inspired UI: soft grouped cards, activity rings, bottom tab bar, automatic dark mode. Large text (A- / A+), read-aloud and consent-gated voice input. Motion is gentle and fully disabled when the device's Reduce Motion setting is on.
+Apple Health-inspired black and white UI: grouped cards, activity rings, bottom tab bar, automatic dark mode. A Demo tab runs the full flow in one tap. Large text (A- / A+), read-aloud and consent-gated voice input. Motion is gentle and fully disabled when the device's Reduce Motion setting is on.
 
 ## Run
     python3 -m venv .venv && source .venv/bin/activate

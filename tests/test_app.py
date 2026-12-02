@@ -240,3 +240,16 @@ def test_no_adverse_action_wording_in_api():
 def test_f1_and_repeat_rate_in_range():
     m = c.get("/api/metrics").json()
     assert 0 <= m["classification_f1"] <= 1 and 0 < m["repeat_complaint_rate"] < 1 and m["synthetic"] is True
+
+
+def test_demo_tab_and_monochrome_theme():
+    js = (ROOT / "static/app.js").read_text(encoding="utf-8")
+    css = (ROOT / "static/style.css").read_text(encoding="utf-8")
+    assert '"demo"' in js and "async demo()" in js and "/api/interventions" in js
+    assert "--accent:#000" in css and "--accent:#fff" in css
+
+
+def test_demo_flow_all_languages_same_cause():
+    samples = re.findall(r'^  (?:en|hi|te|ta|ml): "(.*)",$', (ROOT / "static/i18n.js").read_text(encoding="utf-8").split("export const DIST")[0], re.M)
+    assert len(samples) == 5
+    assert len({c.post("/api/analyze", json={"text": x}).json()["cause"] for x in samples}) == 1
